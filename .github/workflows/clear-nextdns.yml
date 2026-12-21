@@ -51,6 +51,12 @@ jobs:
               curl -s -X DELETE -H "X-Api-Key: $AUTH_SECRET" "https://api.nextdns.io/profiles/$CLIENT_ID/rewrites/$id" > /dev/null
               sleep 0.25
             done
+           # Контрольная проверка после очистки
+            REMAINING=$(curl -s -H "X-Api-Key: $AUTH_SECRET" "https://api.nextdns.io/profiles/$CLIENT_ID/rewrites" | jq '.data | length')
+            if [ "$REMAINING" != "0" ]; then
+              echo "::error::Очистка не удалась: осталось записей в Rewrites: $REMAINING"
+              exit 1
+            fi
             echo "Очистка завершена."
           fi
 
