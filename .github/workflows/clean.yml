@@ -34,8 +34,10 @@ jobs:
           if [ "$DNS" = "NextDNS" ]; then
             echo "Очищаем старые записи Rewrites в NextDNS..."
             IDS=$(curl -s -H "X-Api-Key: $AUTH_SECRET" "https://api.nextdns.io/profiles/$CLIENT_ID/rewrites" | jq -r '.data[]?.id')
+            echo $IDS
             for id in $IDS; do
           echo $id
+              sleep 0.05
               curl -s -X DELETE -H "X-Api-Key: $AUTH_SECRET" "https://api.nextdns.io/profiles/$CLIENT_ID/rewrites/$id" > /dev/null
               sleep 0.05
             done
