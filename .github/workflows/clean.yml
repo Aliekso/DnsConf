@@ -1,0 +1,42 @@
+name: cleandns Block&Redirect Configurer cron task
+
+on:
+  schedule:
+    - cron: '30 1 * * *' # 04:30 MSK (01:30 UTC)
+  workflow_dispatch:
+
+# Two runs at once read and write the same dns profile, so a new run replaces the one in progress
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: DNS
+
+    env:
+      DNS: ${{ vars.DNS }}
+      BLOCK: ${{ vars.BLOCK }}
+      REDIRECT: ${{ vars.REDIRECT }}
+      EXCLUDE_REDIRECT: ${{ vars.EXCLUDE_REDIRECT }}
+      DONOR_DNS: ${{ vars.DONOR_DNS }}
+      COMPRESS: ${{ vars.COMPRESS }}
+
+      CLIENT_ID: ${{ secrets.CLIENT_ID }}
+      AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+
+      TZ: Europe/Moscow
+
+    steps:
+      - name: Clear existing NextDNS rewrites
+        run: |
+          if [ "$DNS" = "NextDNS" ]; then
+            echo "Очищаем старые записи Rewrites в NextDNS..."
+            IDS=$(curl -s -H "X-Api-Key: $AUTH_SECRET" "https://api.nextdns.io/profiles/$CLIENT_ID/rewrites" | jq -r '.data[]?.id')
+            for id in $IDS; do
+              curl -s -X DELETE -H "X-Api-Key: $AUTH_SECRET" "https://api.nextdns.io/profiles/$CLIENT_ID/rewrites/$id" > /dev/null
+              sleep 0.25
+            done
+            echo "Очистка завершена."
+          fi
