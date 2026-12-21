@@ -59,9 +59,8 @@ jobs:
               echo "Проход $attempt: удаляем $COUNT записей по одной..."
               for id in $IDS; do
                 echo "удаляю $id"
-                sleep 0.15
                 curl -s -X DELETE -H "X-Api-Key: $AUTH_SECRET" "$API_URL/$id" > /dev/null
-                sleep 0.15
+                sleep 1
               done
               sleep 2
             done
