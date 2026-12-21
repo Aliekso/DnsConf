@@ -47,7 +47,7 @@ jobs:
           if [ "$DNS" = "NextDNS" ]; then
           API_URL="https://api.nextdns.io/profiles/$CLIENT_ID/rewrites"
             echo "Начинаем полную очистку Rewrites в NextDNS..."
-            for attempt in 1 2 3; do
+            for attempt in 1 2 3 4 5 6; do
               IDS=$(curl -s -H "X-Api-Key: $AUTH_SECRET" "$API_URL" | jq -r '.data[]?.id')
               COUNT=$(echo "$IDS" | sed '/^$/d' | wc -l)
 
@@ -58,8 +58,10 @@ jobs:
 
               echo "Проход $attempt: удаляем $COUNT записей по одной..."
               for id in $IDS; do
+                echo "удаляю $id"
+                sleep 0.15
                 curl -s -X DELETE -H "X-Api-Key: $AUTH_SECRET" "$API_URL/$id" > /dev/null
-                sleep 0.35
+                sleep 0.15
               done
               sleep 2
             done
